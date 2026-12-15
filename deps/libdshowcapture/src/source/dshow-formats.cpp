@@ -112,6 +112,8 @@ GUID VFormatToSubType(VideoFormat format)
 		return MEDIASUBTYPE_ARGB32;
 	case VideoFormat::XRGB:
 		return MEDIASUBTYPE_RGB32;
+	case VideoFormat::RGB24:
+		return MEDIASUBTYPE_RGB24;
 
 	/* planar YUV formats */
 	case VideoFormat::I420:
@@ -155,6 +157,8 @@ WORD VFormatBits(VideoFormat format)
 	case VideoFormat::ARGB:
 	case VideoFormat::XRGB:
 		return 32;
+	case VideoFormat::RGB24:
+		return 24;
 
 	/* planar YUV formats */
 	case VideoFormat::I420:
@@ -181,6 +185,7 @@ WORD VFormatPlanes(VideoFormat format)
 	/* raw formats */
 	case VideoFormat::ARGB:
 	case VideoFormat::XRGB:
+	case VideoFormat::RGB24:
 		return 1;
 
 	/* planar YUV formats */
@@ -283,7 +288,7 @@ bool GetMediaTypeVFormat(const AM_MEDIA_TYPE &mt, VideoFormat &format)
 
 	/* raw formats */
 	if (mt.subtype == MEDIASUBTYPE_RGB24)
-		format = VideoFormat::XRGB;
+		format = VideoFormat::RGB24;
 	else if (mt.subtype == MEDIASUBTYPE_RGB32)
 		format = VideoFormat::XRGB;
 	else if (mt.subtype == MEDIASUBTYPE_ARGB32)

@@ -430,6 +430,8 @@ static inline video_format ConvertVideoFormat(VideoFormat format)
 		return VIDEO_FORMAT_BGRA;
 	case VideoFormat::XRGB:
 		return VIDEO_FORMAT_BGRX;
+	case VideoFormat::RGB24:
+		return VIDEO_FORMAT_BGR3;
 	case VideoFormat::I420:
 		return VIDEO_FORMAT_I420;
 	case VideoFormat::YV12:
@@ -567,7 +569,8 @@ void DShowInput::OnVideoData(const VideoConfig &config, unsigned char *data, siz
 	frame.flags = OBS_SOURCE_FRAME_LINEAR_ALPHA;
 
 	/* YUV DIBS are always top-down */
-	if (config.format == VideoFormat::XRGB || config.format == VideoFormat::ARGB) {
+	if (config.format == VideoFormat::XRGB || config.format == VideoFormat::ARGB ||
+	    config.format == VideoFormat::RGB24) {
 		/* RGB DIBs are bottom-up by default */
 		if (!config.cy_flip) {
 			frame.flip = !frame.flip;
@@ -577,6 +580,11 @@ void DShowInput::OnVideoData(const VideoConfig &config, unsigned char *data, siz
 	if (videoConfig.format == VideoFormat::XRGB || videoConfig.format == VideoFormat::ARGB) {
 		frame.data[0] = data;
 		frame.linesize[0] = cx * 4;
+
+	} else if (videoConfig.format == VideoFormat::RGB24) {
+		/* 24-bit DIB rows are padded to a multiple of 4 bytes */
+		frame.data[0] = data;
+		frame.linesize[0] = (cx * 3 + 3) & ~3;
 
 	} else if (videoConfig.format == VideoFormat::YVYU || videoConfig.format == VideoFormat::YUY2 ||
 		   videoConfig.format == VideoFormat::HDYC || videoConfig.format == VideoFormat::UYVY) {
@@ -1411,6 +1419,7 @@ static const VideoFormatName videoFormatNames[] = {
 	/* raw formats */
 	{VideoFormat::ARGB, "ARGB"},
 	{VideoFormat::XRGB, "XRGB"},
+	{VideoFormat::RGB24, "RGB24"},
 
 	/* planar YUV formats */
 	{VideoFormat::I420, "I420"},
